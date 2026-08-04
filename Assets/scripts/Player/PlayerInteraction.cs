@@ -93,7 +93,7 @@ namespace SteamAndWand.Player
             currentTarget = null;
 
             movement.StopMovement();
-            targetToUse.Interact();
+            targetToUse.Interact(gameObject);
             
         }
     }

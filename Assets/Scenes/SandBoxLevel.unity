@@ -3846,7 +3846,7 @@ MonoBehaviour:
   navMeshSampleDistance: 1
   highlightRenderers: []
   highlightColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
-  item: {fileID: 0}
+  item: {fileID: 11400000, guid: 4992bdd42d453364d834949fc446eb4f, type: 2}
 --- !u!1 &1125585835
 GameObject:
   m_ObjectHideFlags: 0

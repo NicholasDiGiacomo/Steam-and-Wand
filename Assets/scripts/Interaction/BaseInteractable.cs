@@ -56,7 +56,7 @@ namespace SteamAndWand.Interaction
         /// <summary>
         /// Performs this object's interaction behaviour.
         /// </summary>
-        public virtual void Interact()
+        public virtual void Interact(GameObject interactingObject)
         {
             Debug.Log($"Interacted with {interactionName}");
         }

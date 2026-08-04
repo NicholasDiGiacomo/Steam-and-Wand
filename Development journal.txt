@@ -1,0 +1,16 @@
+## Development Highlights
+
+### July 2026
+- Implemented NavMesh player movement
+- Added interaction framework
+- Built dialogue system
+
+### August 2026
+- Implemented inventory architecture
+- Added ScriptableObject item definitions
+- Developed modular quest framework
+
+### Upcoming
+- Equipment
+- Combat
+- Save system

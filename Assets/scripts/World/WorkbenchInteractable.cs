@@ -15,7 +15,7 @@ namespace SteamAndWand.World
         [Header("Workbench")]
         [SerializeField] private String stationName = "workbench";
 
-        public override void Interact()
+        public override void Interact(GameObject interactingObject)
         {
             Debug.Log("${stationName}: not yet developed");
         }

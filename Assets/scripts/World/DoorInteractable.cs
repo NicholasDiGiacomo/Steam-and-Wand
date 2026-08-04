@@ -45,7 +45,7 @@ namespace SteamAndWand.World
         }
 
 
-        public override void Interact()
+        public override void Interact(GameObject interactor)
         {
             isOpen = !isOpen;
 

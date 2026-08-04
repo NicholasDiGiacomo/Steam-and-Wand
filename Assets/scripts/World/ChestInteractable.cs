@@ -27,19 +27,28 @@ namespace SteamAndWand.World
         /// <summary>
         /// Opens the chest and awards its contents.
         /// </summary>
-        public override void Interact()
-        {
+        public override void Interact(GameObject interactingObject)
+{
+    Inventory inventory =
+        interactingObject.GetComponent<Inventory>();
 
-            
-            if(isOpen)
-            {
-                Debug.Log("this chest is empty");
-                return;
-            }
-            isOpen = true;
+    if (inventory == null)
+    {
+        Debug.LogWarning(
+            "Interactor has no inventory.");
+        return;
+    }
+    if (isOpen)
+{
+    Debug.Log("The chest is empty.");
+    return;
+}
 
-            Debug.Log($"You open the chest and find: {item}");
-        }
+    inventory.AddItem(item);
+
+    Debug.Log(
+        $"Picked up {item.DisplayName}");
+}
     }
 }
 

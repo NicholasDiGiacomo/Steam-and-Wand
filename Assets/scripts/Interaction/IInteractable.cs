@@ -17,7 +17,7 @@ namespace SteamAndWand.Interaction
         /// <summary>
         /// Performs the object's interaction behaviour.
         /// </summary>
-        void Interact();
+       void Interact(GameObject interactingObject);
     /// <summary>
     /// Determines whether the player is currently close enough
     /// to interact with this object.

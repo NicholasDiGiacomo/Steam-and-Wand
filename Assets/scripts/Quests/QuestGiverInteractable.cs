@@ -30,7 +30,7 @@ namespace SteamAndWand.Quests
         [SerializeField] private QuestDefinition quest;
 
 
-        public override void Interact()
+        public override void Interact(GameObject interactingObject)
 {
     DialogueConversation conversationToPlay = beforeQuestConversation;
 

@@ -29,7 +29,7 @@ namespace SteamAndWand.World
         private string completedMessage =
             "You have already inspected this machinery.";
 
-        public override void Interact()
+        public override void Interact(GameObject interactingObject)
         {
             if (questManager == null || quest == null)
             {

@@ -20,7 +20,7 @@ public class NPCInteractable : BaseInteractable
         /// Displays this NPC's current dialogue.
         /// </summary>
 
-        public override void Interact()
+        public override void Interact(GameObject interactor)
         {
            if(dialogueController == null)
             {
