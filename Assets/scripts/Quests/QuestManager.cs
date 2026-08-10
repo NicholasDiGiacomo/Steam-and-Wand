@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using System;
 
 namespace SteamAndWand.Quests
 {
@@ -17,6 +18,11 @@ namespace SteamAndWand.Quests
             /// Gets the quest definitions known to this manager.
             /// </summary>
         public IReadOnlyList<QuestDefinition> KnownQuests => knownQuests;
+
+        /// <summary>
+        /// Raised whenever a quest state changes.
+        /// </summary>
+        public event Action QuestStateChanged;
 
         /// <summary>
         /// Starts a quest if it is currently inactive.
@@ -41,6 +47,7 @@ namespace SteamAndWand.Quests
             }
 
             questStates[quest.QuestId] = QuestState.Active;
+            NotifyQuestStateChanged();
 
             Debug.Log(
                 $"Quest started: {quest.QuestName}\n" +
@@ -70,6 +77,7 @@ namespace SteamAndWand.Quests
             }
 
             questStates[quest.QuestId] = QuestState.Completed;
+            NotifyQuestStateChanged();
 
             Debug.Log($"Quest completed: {quest.QuestName}");
 
@@ -123,6 +131,11 @@ namespace SteamAndWand.Quests
             }
 
             return true;
+        }
+
+        private void NotifyQuestStateChanged()
+        {
+            QuestStateChanged?.Invoke();
         }
     }
 }

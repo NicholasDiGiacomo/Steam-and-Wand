@@ -15,4 +15,4 @@ MonoBehaviour:
   questId: broken_pump
   questName: The Broken Pump
   description: The village water pump has stopped functioning.
-  objectiveText: Inspect the damaged steam pump.
+  objectiveText: Find a tool and repair the damaged pump.
