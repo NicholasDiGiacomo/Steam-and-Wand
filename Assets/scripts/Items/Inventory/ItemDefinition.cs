@@ -21,7 +21,7 @@ namespace SteamAndWand.Items
 
         [Header("Inventory")]
         [SerializeField] private Sprite icon;
-        [SerializeField] private bool stacable = true;
+        [SerializeField] private bool stackable = true;
         [SerializeField] [Min(1)] private int maxStackSize = 99; 
 
         [Header("Economy")]
@@ -34,7 +34,7 @@ namespace SteamAndWand.Items
       
         public string Description => description;
         public Sprite Icon => icon;
-        public bool Stacable => stacable;
+        public bool Stackable => stackable;
         public int MaxStackSize => maxStackSize;
         public float Weight => weight;
         public int Value => value;

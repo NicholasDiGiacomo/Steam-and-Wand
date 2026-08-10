@@ -23,7 +23,7 @@ namespace SteamAndWand.Items
 
         public bool AddItem(
             ItemDefinition item, 
-            int quantity = 0
+            int quantity = 1
         )
         {
             if(item == null || quantity <= 0)
@@ -31,7 +31,7 @@ namespace SteamAndWand.Items
                 return false;
             }
 
-            if(item.Stacable)
+            if(item.Stackable)
             {
                 InventoryItem existing = items.Find(i => i.Item == item);
                 if(existing != null)
