@@ -3473,6 +3473,10 @@ MonoBehaviour:
   inactiveMessage: There is no reason to inspect this yet.
   completionMessage: You inspect the damaged machinery.
   completedMessage: You have already inspected this machinery.
+  requiredItem: {fileID: 11400000, guid: 4992bdd42d453364d834949fc446eb4f, type: 2}
+  requireQuantity: 1
+  consumeRequiredItem: 0
+  missingItemMessage: The pump is damaged. You need a tool to repair it.
 --- !u!4 &867242642
 Transform:
   m_ObjectHideFlags: 0

@@ -1,6 +1,7 @@
 using UnityEngine;
 using SteamAndWand.Interaction;
 using SteamAndWand.Quests;
+using SteamAndWand.Items;
 
 namespace SteamAndWand.World
 {
@@ -29,34 +30,88 @@ namespace SteamAndWand.World
         private string completedMessage =
             "You have already inspected this machinery.";
 
+       [Header("Item Requirement")]
+       [SerializeField]
+       private ItemDefinition requiredItem;
+
+       [SerializeField][Min(1)] 
+       private int requireQuantity = 1;
+
+       [SerializeField]
+       private bool consumeRequiredItem;
+
+       [SerializeField]
+       [TextArea(2, 4)]
+       private string missingItemMessage = "you need a spicific item to do thay";
+       
+
         public override void Interact(GameObject interactingObject)
         {
-            if (questManager == null || quest == null)
-            {
-                Debug.LogWarning(
-                    $"{name} is missing its quest references.");
+            if (questManager == null)
+    {
+        Debug.LogWarning("QuestObjectiveInteractable has no QuestManager assigned.");
+        return;
+    }
 
-                return;
+    if (quest == null)
+    {
+        Debug.LogWarning("QuestObjectiveInteractable has no Quest assigned.");
+        return;
+    }
+
+    if (questManager.GetQuestState(quest) == QuestState.Completed)
+    {
+        Debug.Log("This objective is already complete.");
+        return;
+    }
+
+    if (questManager.GetQuestState(quest) != QuestState.Active)
+    {
+        Debug.Log("You do not have a reason to do this yet.");
+        return;
+    }
+
+    if (!MeetsItemRequirement(interactingObject))
+    {
+        return;
+    }
+
+    questManager.CompleteQuest(quest);
+
+    Debug.Log($"Completed objective for quest: {quest.QuestName}");
+}
+        
+
+        private bool MeetsItemRequirement (GameObject interactingObject)
+        {
+            if(requiredItem == null)
+            {
+                return true;
             }
 
-            QuestState state =
-                questManager.GetQuestState(quest);
+            Inventory inventory = interactingObject.GetComponent<Inventory>();
 
-            switch (state)
+            if(inventory == null)
             {
-                case QuestState.Inactive:
-                    Debug.Log(inactiveMessage);
-                    break;
-
-                case QuestState.Active:
-                    Debug.Log(completionMessage);
-                    questManager.CompleteQuest(quest);
-                    break;
-
-                case QuestState.Completed:
-                    Debug.Log(completedMessage);
-                    break;
+                inventory = interactingObject.GetComponentInParent<Inventory>();
             }
+
+            if(inventory == null)
+            {
+                Debug.LogWarning("Interactor has no inventory component");
+            }
+
+            if(!inventory.HasItem(requiredItem, requireQuantity))
+            {
+                Debug.Log(missingItemMessage);
+                return false;
+            }
+
+            if(consumeRequiredItem)
+            {
+                inventory.RemoveItem(requiredItem, requireQuantity);
+            }
+            return true;
         }
     }
 }
