@@ -16,3 +16,18 @@ MonoBehaviour:
   questName: The Broken Pump
   description: The village water pump has stopped functioning.
   objectiveText: Find a tool and repair the damaged pump.
+  stages:
+  - stageName: Find repair tool
+    objectiveText: find the rusty wrench in the nearby chest
+    requiredItem: {fileID: 11400000, guid: 4992bdd42d453364d834949fc446eb4f, type: 2}
+    requiredQuantity: 1
+  - stageName: Repair the Pump
+    objectiveText: Use the Rusty Wrench to repair the damaged pump.
+    requiredItem: {fileID: 0}
+    requiredQuantity: 1
+  - stageName: Return to the Engineer
+    objectiveText: Return to the Engineer and tell them the pump is working again.
+    requiredItem: {fileID: 0}
+    requiredQuantity: 1
+  requiredItem: {fileID: 11400000, guid: 4992bdd42d453364d834949fc446eb4f, type: 2}
+  requiredQuantity: 1

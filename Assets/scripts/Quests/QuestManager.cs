@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using System;
+using SteamAndWand.Items;
 
 namespace SteamAndWand.Quests
 {
@@ -13,6 +14,9 @@ namespace SteamAndWand.Quests
         [SerializeField] private QuestDefinition[] knownQuests;
         private readonly Dictionary<string, QuestState> questStates =
             new Dictionary<string, QuestState>();
+
+            private readonly Dictionary<string, int> questStageIndexes =
+            new Dictionary<string, int>();
 
             /// <summary>
             /// Gets the quest definitions known to this manager.
@@ -29,32 +33,28 @@ namespace SteamAndWand.Quests
         /// </summary>
         /// <param name="quest">The quest that should be started.</param>
         /// <returns>True if the quest was successfully started.</returns>
-        public bool StartQuest(QuestDefinition quest)
-        {
-            if (!IsQuestValid(quest))
-            {
-                return false;
-            }
+        public void StartQuest(QuestDefinition quest)
+{
+    if (quest == null)
+    {
+        return;
+    }
 
-            QuestState currentState = GetQuestState(quest);
+    QuestState currentState =
+        GetQuestState(quest);
 
-            if (currentState != QuestState.Inactive)
-            {
-                Debug.Log(
-                    $"Quest '{quest.QuestName}' cannot start because it is {currentState}.");
+    if (currentState != QuestState.Inactive)
+    {
+        return;
+    }
 
-                return false;
-            }
+    questStates[quest.QuestId] =
+        QuestState.Active;
 
-            questStates[quest.QuestId] = QuestState.Active;
-            NotifyQuestStateChanged();
+    questStageIndexes[quest.QuestId] = 0;
 
-            Debug.Log(
-                $"Quest started: {quest.QuestName}\n" +
-                $"Objective: {quest.ObjectiveText}");
-
-            return true;
-        }
+    NotifyQuestStateChanged();
+}
 
         /// <summary>
         /// Completes a quest if it is currently active.
@@ -137,5 +137,134 @@ namespace SteamAndWand.Quests
         {
             QuestStateChanged?.Invoke();
         }
+
+        public int GetCurrentStageIndex(QuestDefinition quest)
+        {
+            if(quest == null)
+            {
+                return -1;
+            }
+
+
+            if(!questStageIndexes.TryGetValue(quest.QuestId, out int stageIndex))
+            {
+                return 0;
+            }
+            return stageIndex;
+        }
+
+        public QuestStageDefinition GetCurrentStage(QuestDefinition quest)
+        {
+            if(quest == null)
+            {
+               return null;
+            }
+
+            int stageIndex = GetCurrentStageIndex(quest);
+
+            return quest.GetStage(stageIndex);
+        }
+
+        public bool AdvanceQuestStage(QuestDefinition quest)
+        {
+            if(quest == null)
+            {
+              return false;  
+            }
+
+            if(GetQuestState(quest) != QuestState.Active)
+            {
+                return false;
+            }
+             int currentStageIndex =
+        GetCurrentStageIndex(quest);
+
+            int nextStageIndex =  currentStageIndex + 1;
+
+            if(nextStageIndex >= quest.StageCount)
+            {
+                CompleteQuest(quest);
+            }
+
+            if(nextStageIndex >= quest.StageCount)
+            {
+                CompleteQuest(quest);
+                return true;
+            }
+
+            questStageIndexes[quest.QuestId] = nextStageIndex;
+
+            NotifyQuestStateChanged();
+            return true;
+            
+        }
+
+public void CheckInventoryQuestProgress(Inventory inventory)
+{
+    Debug.Log("QuestManager is checking inventory quest progress.");
+
+    if (inventory == null)
+    {
+        Debug.LogWarning("Inventory passed to QuestManager was null.");
+        return;
+    }
+
+    foreach (QuestDefinition quest in knownQuests)
+    {
+        if (quest == null)
+        {
+            continue;
+        }
+
+        Debug.Log($"Checking quest: {quest.QuestName}");
+
+        if (GetQuestState(quest) != QuestState.Active)
+        {
+            Debug.Log($"{quest.QuestName} is not active.");
+            continue;
+        }
+
+        Debug.Log(
+        $"{quest.QuestName} stage count: {quest.StageCount}");
+
+        Debug.Log(
+         $"{quest.QuestName} current stage index: {GetCurrentStageIndex(quest)}");
+
+        QuestStageDefinition currentStage =
+            GetCurrentStage(quest);
+
+        if (currentStage == null)
+        {
+            Debug.LogWarning($"{quest.QuestName} has no current stage.");
+            continue;
+        }
+
+        Debug.Log($"Current stage: {currentStage.StageName}");
+
+        if (!currentStage.HasInventoryRequirement)
+        {
+            Debug.Log("Current stage has no inventory requirement.");
+            continue;
+        }
+
+        Debug.Log(
+            $"Stage requires {currentStage.RequiredItem.DisplayName} x{currentStage.RequiredQuantity}");
+
+        int playerQuantity =
+            inventory.GetQuantity(currentStage.RequiredItem);
+
+        Debug.Log(
+            $"Player has {playerQuantity} x {currentStage.RequiredItem.DisplayName}");
+
+        if (inventory.HasItem(
+                currentStage.RequiredItem,
+                currentStage.RequiredQuantity))
+        {
+            Debug.Log("Inventory requirement met. Advancing quest stage.");
+            AdvanceQuestStage(quest);
+        }
+        
+    }
+}
     }
 }

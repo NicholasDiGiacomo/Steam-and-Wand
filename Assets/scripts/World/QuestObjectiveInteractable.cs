@@ -76,7 +76,7 @@ namespace SteamAndWand.World
         return;
     }
 
-    questManager.CompleteQuest(quest);
+    questManager.AdvanceQuestStage(quest);
 
     Debug.Log($"Completed objective for quest: {quest.QuestName}");
 }

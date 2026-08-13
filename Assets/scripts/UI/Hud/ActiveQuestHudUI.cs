@@ -78,7 +78,19 @@ namespace SteamAndWand.UI
             }
             if(questObjectiveText != null)
             {
-                questObjectiveText.text = activeQuest.ObjectiveText;
+               QuestStageDefinition currentStage =
+             questManager.GetCurrentStage(activeQuest);
+
+                if (currentStage != null)
+                {
+                questObjectiveText.text =
+                    currentStage.ObjectiveText;
+                }
+                else
+                {
+                questObjectiveText.text =
+                activeQuest.ObjectiveText;
+                }
             }
         }
 
