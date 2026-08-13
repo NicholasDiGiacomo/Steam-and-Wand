@@ -61,7 +61,7 @@ namespace SteamAndWand.World
             //     doorCollider.enabled = !isOpen;
             // }
 
-            Debug.Log(isOpen ? "Door open." : "door Closed.");
+           
         }
 
     }

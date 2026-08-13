@@ -70,16 +70,14 @@ namespace SteamAndWand.Quests
 
             if (GetQuestState(quest) != QuestState.Active)
             {
-                Debug.Log(
-                    $"Quest '{quest.QuestName}' cannot be completed because it is not active.");
-
+                
                 return false;
             }
 
             questStates[quest.QuestId] = QuestState.Completed;
             NotifyQuestStateChanged();
 
-            Debug.Log($"Quest completed: {quest.QuestName}");
+           
 
             return true;
         }
@@ -201,7 +199,7 @@ namespace SteamAndWand.Quests
 
 public void CheckInventoryQuestProgress(Inventory inventory)
 {
-    Debug.Log("QuestManager is checking inventory quest progress.");
+    
 
     if (inventory == null)
     {
@@ -216,7 +214,7 @@ public void CheckInventoryQuestProgress(Inventory inventory)
             continue;
         }
 
-        Debug.Log($"Checking quest: {quest.QuestName}");
+        
 
         if (GetQuestState(quest) != QuestState.Active)
         {
@@ -224,12 +222,7 @@ public void CheckInventoryQuestProgress(Inventory inventory)
             continue;
         }
 
-        Debug.Log(
-        $"{quest.QuestName} stage count: {quest.StageCount}");
-
-        Debug.Log(
-         $"{quest.QuestName} current stage index: {GetCurrentStageIndex(quest)}");
-
+       
         QuestStageDefinition currentStage =
             GetCurrentStage(quest);
 
@@ -239,7 +232,7 @@ public void CheckInventoryQuestProgress(Inventory inventory)
             continue;
         }
 
-        Debug.Log($"Current stage: {currentStage.StageName}");
+       
 
         if (!currentStage.HasInventoryRequirement)
         {
@@ -247,20 +240,18 @@ public void CheckInventoryQuestProgress(Inventory inventory)
             continue;
         }
 
-        Debug.Log(
-            $"Stage requires {currentStage.RequiredItem.DisplayName} x{currentStage.RequiredQuantity}");
+        
 
         int playerQuantity =
             inventory.GetQuantity(currentStage.RequiredItem);
 
-        Debug.Log(
-            $"Player has {playerQuantity} x {currentStage.RequiredItem.DisplayName}");
+        
 
         if (inventory.HasItem(
                 currentStage.RequiredItem,
                 currentStage.RequiredQuantity))
         {
-            Debug.Log("Inventory requirement met. Advancing quest stage.");
+            
             AdvanceQuestStage(quest);
         }
         

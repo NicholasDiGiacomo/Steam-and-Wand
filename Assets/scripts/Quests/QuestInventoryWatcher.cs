@@ -47,7 +47,7 @@ namespace SteamAndWand.Quests
 
         private void HandleInventoryChanged()
 {
-    Debug.Log("QuestInventoryWatcher detected inventory change.");
+   
 
     if (questManager == null)
     {
