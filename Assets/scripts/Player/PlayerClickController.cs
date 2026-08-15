@@ -1,6 +1,4 @@
 using System;
-using System.Data.Common;
-using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.InputSystem;
@@ -25,6 +23,12 @@ public class PlayerClickController : MonoBehaviour
    [SerializeField] private float navmeshSampleDistance = 2f;
 
     private IHighlightable currentHighlight;
+
+    /// <summary>
+    /// Raised when the interactable currently under the cursor changes.
+    /// </summary>
+    public event Action<IInteractable> HoveredInteractableChanged;
+    private IInteractable currentHoveredInteractable; 
 
     void Awake()
     {
@@ -63,11 +67,13 @@ public class PlayerClickController : MonoBehaviour
 
     if (pointerIsOverUi)
     {
+        
         ClearCurrentHighlight();
+        SetHoveredInteractable(null);
     }
     else
     {
-        UpdateHoverHighlight(mousePosition);
+        UpdateHoverState(mousePosition);
     }
 
     if (Mouse.current.leftButton.wasPressedThisFrame &&
@@ -119,10 +125,39 @@ public class PlayerClickController : MonoBehaviour
 
     }
 
-    private void UpdateHoverHighlight(Vector2 screenPosition)
+//     
+
+private void UpdateHoverState(Vector2 screenPosition)
 {
-    IHighlightable newHighlight =
-        FindHighlightableUnderCursor(screenPosition);
+    IHighlightable newHighlight = null;
+    IInteractable newInteractable = null;
+
+    if (gameplayCamera == null)
+    {
+        Debug.LogWarning("PlayerClickController has no gameplay camera.");
+        return;
+    }
+
+    Ray ray =
+        gameplayCamera.ScreenPointToRay(screenPosition);
+
+    if (Physics.Raycast(
+            ray,
+            out RaycastHit hit,
+            maximumRayDistance,
+            clickableLayers))
+    {
+        
+        newHighlight =
+            hit.collider.GetComponentInParent<IHighlightable>();
+
+        newInteractable =
+            hit.collider.GetComponentInParent<IInteractable>();
+
+       
+    
+
+    SetHoveredInteractable(newInteractable);
 
     if (ReferenceEquals(newHighlight, currentHighlight))
     {
@@ -137,30 +172,11 @@ public class PlayerClickController : MonoBehaviour
     {
         currentHighlight.SetHighlighted(true);
     }
+    }
 }
 
-private IHighlightable FindHighlightableUnderCursor(
-    Vector2 screenPosition)
-{
-    if (gameplayCamera == null)
-    {
-        return null;
-    }
 
-    Ray ray =
-        gameplayCamera.ScreenPointToRay(screenPosition);
 
-    if (!Physics.Raycast(
-            ray,
-            out RaycastHit hit,
-            maximumRayDistance,
-            clickableLayers))
-    {
-        return null;
-    }
-
-    return hit.collider.GetComponentInParent<IHighlightable>();
-}
 
 private void ClearCurrentHighlight()
 {
@@ -176,8 +192,22 @@ private void ClearCurrentHighlight()
 private void OnDisable()
 {
     ClearCurrentHighlight();
+    SetHoveredInteractable(null);
+}
+
+private void SetHoveredInteractable(IInteractable interactable)
+        {
+            if(currentHoveredInteractable == interactable)
+            {
+                return;
+            }
+
+            currentHoveredInteractable = interactable;
+            
+            HoveredInteractableChanged?.Invoke(currentHoveredInteractable);
+        }
 }
 }
-}
+
 
 

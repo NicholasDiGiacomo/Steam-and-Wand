@@ -10,9 +10,15 @@ namespace SteamAndWand.Interaction
     public interface IInteractable
     {
         /// <summary>
+        /// Gets the display name/action shown to the player when hovering this interactable.
+        /// </summary>
+        string InteractionName { get; }
+        /// <summary>
         /// Gets the maximum distance from which the object can be used.
         /// </summary>
         public float InteractionRange { get; }
+
+        
 
         /// <summary>
         /// Performs the object's interaction behaviour.

@@ -43,6 +43,11 @@ namespace SteamAndWand.Interaction
         /// </summary>
         public float InteractionRange => interactionRange;
 
+        /// <summary>
+        /// Gets the text shown when the player hovers this interactable.
+        /// </summary>
+        public string InteractionName => interactionName;
+
        protected virtual void Awake()
         {
             propertyBlock = new MaterialPropertyBlock();
