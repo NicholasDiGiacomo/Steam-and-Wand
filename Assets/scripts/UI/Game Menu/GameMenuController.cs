@@ -34,6 +34,8 @@ namespace SteamAndWand.UI
 
         [SerializeField] private bool pauseGameWhenOpen = true;
 
+        
+
         private GameMenuTab currentTab;
         private float previouseTimeScale = 1f; 
 

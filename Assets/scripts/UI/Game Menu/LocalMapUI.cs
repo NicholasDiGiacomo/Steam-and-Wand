@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using SteamAndWand.World;
 using TMPro;
+using UnityEngine.InputSystem;
 
 namespace SteamAndWand.UI
 {
@@ -58,6 +59,28 @@ namespace SteamAndWand.UI
         [SerializeField]
         private Vector2 worldSize = new Vector2(40f, 40f);
 
+        [Header("Pan and Zoom")]
+        [SerializeField]
+        private RectTransform mapContent;
+
+        [SerializeField]
+        private float zoom = 1f;
+
+        [SerializeField]
+        private float minZoom = 0.75f;
+
+        [SerializeField]
+        private float maxZoom = 2.5f;
+
+        [SerializeField]
+        private float zoomSpeed = 0.1f;
+
+        [SerializeField]
+        private float  panSpeed = 1f;
+
+        private bool isPanning; 
+        private Vector2 lastMousePosition;
+
         private readonly List<RectTransform> createdMarkers =
             new List<RectTransform>();
 
@@ -69,6 +92,7 @@ namespace SteamAndWand.UI
         private void Update()
         {
             UpdatePlayerMarker();
+            HandleMapInput();
         }
 
         /// <summary>
@@ -247,5 +271,89 @@ namespace SteamAndWand.UI
 
             createdMarkers.Clear();
         }
+
+        private void  HandleMapInput()
+        {
+            if (Mouse.current == null ||
+        mapArea == null ||
+        mapContent == null)
+    {
+        return;
+    }
+
+            Vector2 mousePosition = 
+            Mouse.current.position.ReadValue();
+
+            bool mouseOverMap =
+            RectTransformUtility.RectangleContainsScreenPoint(
+                mapArea,
+                mousePosition);
+
+            if(!mouseOverMap)
+            {
+                isPanning = false;
+                return;
+            }
+
+            Vector2 scroll =
+            Mouse.current.scroll.ReadValue();
+
+            if(Mathf.Abs(scroll.y) > 0.01f)
+            {
+                float zoomChange =
+                scroll.y * zoomSpeed * 0.01f;
+
+                SetZoom(zoom + zoomChange);
+            }
+            if(Mouse.current.rightButton.wasPressedThisFrame ||
+                Mouse.current.middleButton.wasPressedThisFrame)
+            {
+                isPanning = true;
+                lastMousePosition = mousePosition;
+
+
+            }
+            if(Mouse.current.rightButton.wasReleasedThisFrame ||
+                Mouse.current.middleButton.wasReleasedThisFrame)
+            {
+                isPanning = false;
+            }
+
+            if(!isPanning)
+            {
+                return;
+            }
+
+            Vector2 mouseDelta =
+            mousePosition - lastMousePosition;
+
+            mapContent.anchoredPosition +=
+            mouseDelta * panSpeed;
+
+            lastMousePosition = mousePosition;
+        }
+
+        private void SetZoom(float newZoom)
+        {
+            zoom =
+                Mathf.Clamp(
+                    newZoom,
+                    minZoom,
+                    maxZoom);
+
+                    mapContent.localScale =
+                    Vector3.one * zoom;
+        }
+
+        public void ResetView()
+{
+    if (mapContent == null)
+    {
+        return;
+    }
+
+    mapContent.anchoredPosition = Vector2.zero;
+    SetZoom(1f);
+}
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace SteamAndWand.CameraSystem
 {
@@ -31,6 +32,10 @@ namespace SteamAndWand.CameraSystem
 /// </summary>
     private void ZoomCamera()
     {
+        if (ShouldBlockCameraInput())
+            {
+                return;
+            }
         float scroll = Input.mouseScrollDelta.y;
         gamrplayCamera.orthographicSize -= scroll * zoomSpeed * Time.deltaTime * 25f;
 
@@ -58,6 +63,15 @@ namespace SteamAndWand.CameraSystem
 
        transform.position += movment * moveSpeed * Time.deltaTime;
     }
+
+    private bool ShouldBlockCameraInput()
+{
+    bool pointerIsOverUi =
+        EventSystem.current != null &&
+        EventSystem.current.IsPointerOverGameObject();
+
+    return pointerIsOverUi;
+}
 }
 
 }
