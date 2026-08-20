@@ -10,7 +10,8 @@ namespace SteamAndWand.UI
        Inventory,
         Quests,
         Character,
-        Map 
+        Map, 
+        System
     }
     
 }

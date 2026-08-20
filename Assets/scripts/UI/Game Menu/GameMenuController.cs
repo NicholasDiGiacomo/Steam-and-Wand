@@ -1,4 +1,5 @@
 
+
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -12,51 +13,57 @@ namespace SteamAndWand.UI
     public class GameMenuController : MonoBehaviour
     {
         [Header("Menu Root")]
-        [SerializeField] private GameObject gameMenuRoot;
+        [SerializeField]
+        private GameObject gameMenuRoot;
 
         [Header("Content Panels")]
-        [SerializeField] private GameObject inventoryPanel;
-        [SerializeField] private GameObject questPanel;
-        [SerializeField] private GameObject mapPanel;
-        [SerializeField] private GameObject characterPanel; 
+        [SerializeField]
+        private GameObject inventoryPanel;
 
-        [Header("Navigation Buttons")]
-        [SerializeField] private Button invintoryButton;
-        [SerializeField] private Button questButton;
-        [SerializeField] private Button mapButton;
+        [SerializeField]
+        private GameObject questPanel;
 
-        [SerializeField] private Button characterButton;
+        [SerializeField]
+        private GameObject characterPanel;
 
-        [SerializeField] private Button closeButton;
+        [SerializeField]
+        private GameObject mapPanel;
+        [SerializeField]
+        private GameObject systemPanel;
 
         [Header("Behaviour")]
-        [SerializeField] private GameMenuTab defaultTab = GameMenuTab.Inventory;
+        [SerializeField]
+        private GameMenuTab defaultTab = GameMenuTab.Inventory;
 
-        [SerializeField] private bool pauseGameWhenOpen = true;
-
-        
+        [SerializeField]
+        private bool pauseGameWhenOpen = true;
 
         private GameMenuTab currentTab;
-        private float previouseTimeScale = 1f; 
+        private float previousTimeScale = 1f;
 
         /// <summary>
         /// Gets whether the game menu is currently visible.
         /// </summary>
-        public bool isOpen => gameMenuRoot != null && gameMenuRoot.activeSelf;
+        public bool IsOpen =>
+            gameMenuRoot != null &&
+            gameMenuRoot.activeSelf;
 
         /// <summary>
         /// Gets the currently selected menu section.
         /// </summary>
         public GameMenuTab CurrentTab => currentTab;
 
+        
+
         void Awake()
         {
-            RegisterButtonListeners();
-
             if(gameMenuRoot != null)
             {
                 gameMenuRoot.SetActive(false);
             }
+
+           HideAllPanels();
+           currentTab = defaultTab;
         }
 
         void Update()
@@ -68,7 +75,7 @@ namespace SteamAndWand.UI
 
             if(Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if(isOpen)
+                if(IsOpen)
                 {
                     CloseMenu();
                 }
@@ -77,36 +84,39 @@ namespace SteamAndWand.UI
 
             if(Keyboard.current.iKey.wasPressedThisFrame)
             {
-                OpenMenu(GameMenuTab.Inventory);
+                ToggleMenu(GameMenuTab.Inventory);
             }
              if(Keyboard.current.jKey.wasPressedThisFrame)
             {
-                OpenMenu(GameMenuTab.Quests);
+                ToggleMenu(GameMenuTab.Quests);
             }
              if(Keyboard.current.cKey.wasPressedThisFrame)
             {
-                OpenMenu(GameMenuTab.Character);
+                ToggleMenu(GameMenuTab.Character);
             }
              if(Keyboard.current.mKey.wasPressedThisFrame)
             {
-                OpenMenu(GameMenuTab.Map);
+                ToggleMenu(GameMenuTab.Map);
+            }
+            if(Keyboard.current.oKey.wasPressedThisFrame)
+            {
+                ToggleMenu(GameMenuTab.System);
             }
         }
 
         void OnDestroy()
         {
-            RemovrButtonListeners();
-             // Prevent the game from remaining paused if this object is destroyed.
+            
              if(pauseGameWhenOpen && Time.timeScale == 0f)
             {
-                Time.timeScale = previouseTimeScale;
+                Time.timeScale = previousTimeScale;
             }
         }
 
         /// <summary>
         /// Opens the game menu on the requested tab.
         /// </summary>
-        /// <param name="tab">The tab that should be displayed.</param>
+        
         public void OpenMenu(GameMenuTab tab)
         {
             if(gameMenuRoot == null)
@@ -116,16 +126,27 @@ namespace SteamAndWand.UI
                 return;
             }
 
-            bool wasAlredyOpen = isOpen;
-
-            gameMenuRoot.SetActive(true);
-            ShowTab(tab);
-
-            if(pauseGameWhenOpen && !wasAlredyOpen)
+            if(gameMenuRoot != null)
             {
-                previouseTimeScale = Time.timeScale;
-                Time.timeScale = 0f;
+                gameMenuRoot.SetActive(true);
             }
+
+            
+
+             bool wasAlredyOpen = IsOpen;
+
+             
+            
+
+             if(pauseGameWhenOpen && !wasAlredyOpen)
+             {
+                 previousTimeScale = Time.timeScale;
+               Time.timeScale = 0f;
+            }
+            gameMenuRoot.SetActive(true);
+
+            currentTab = tab;
+            ShowTab(tab);
             
         }
 
@@ -133,118 +154,137 @@ namespace SteamAndWand.UI
         /// Closes the game menu.
         /// </summary>
         public void CloseMenu()
+{
+    HideAllPanels();
+
+    if (gameMenuRoot != null)
+    {
+        gameMenuRoot.SetActive(false);
+    }
+
+    if (pauseGameWhenOpen)
+    {
+        Time.timeScale = previousTimeScale;
+    }
+}
+        public void ToggleMenu(GameMenuTab tab)
         {
-            if(gameMenuRoot != null)
+            if(IsOpen && currentTab == tab)
             {
-                gameMenuRoot.SetActive(false);
+                CloseMenu();
+                return;
             }
 
-            if(pauseGameWhenOpen)
-            {
-                Time.timeScale = previouseTimeScale;
-            }
+            OpenMenu(tab);
         }
-
-         /// <summary>
+        /// <summary>
         /// Displays one menu section and hides the others.
         /// </summary>
-        /// <param name="tab">The section that should be displayed.</param>
-        public void ShowTab(GameMenuTab tab)
+         public void ShowTab(GameMenuTab tab)
         {
             currentTab = tab;
 
-            SetPanelActive(inventoryPanel, tab == GameMenuTab.Inventory);
-            SetPanelActive(questPanel, tab == GameMenuTab.Quests);
-            SetPanelActive(characterPanel, tab == GameMenuTab.Character);
-            SetPanelActive(mapPanel, tab == GameMenuTab.Map);
+            SetPanelActive(
+                inventoryPanel,
+                 tab == GameMenuTab.Inventory);
+
+            SetPanelActive(
+                questPanel, 
+                tab == GameMenuTab.Quests);
+
+            SetPanelActive(
+                characterPanel,
+                 tab == GameMenuTab.Character);
+
+            SetPanelActive(
+                mapPanel, 
+                 tab == GameMenuTab.Map);
+
+            SetPanelActive(
+                systemPanel,
+                 tab == GameMenuTab.System);
         }
 
-        private void RegisterButtonListeners()
+        private void ShowPanelTab(GameMenuTab tab)
         {
-            if(invintoryButton != null)
+           if(inventoryPanel != null)
             {
-                invintoryButton.onClick.AddListener(OpenInventory);
+                inventoryPanel.SetActive(tab == GameMenuTab.Inventory);
             }
-
-             if(questButton != null)
+            if(questPanel != null)
             {
-               questButton.onClick.AddListener(OpenQuests);
+                questPanel.SetActive(tab == GameMenuTab.Quests);
             }
-
-             if(characterButton != null)
+            if(characterPanel != null)
             {
-                characterButton.onClick.AddListener(OpenCharacter);
+                characterPanel.SetActive(tab == GameMenuTab.Character);
             }
-
-             if(mapButton != null)
+            if(mapPanel != null)
             {
-                mapButton.onClick.AddListener(OpenMap);
-            }
-
-             if(closeButton != null)
-            {
-                closeButton.onClick.AddListener(CloseMenu);
+                mapPanel.SetActive(tab == GameMenuTab.Map);
             }
         }
 
-        private void RemovrButtonListeners()
+           /// <summary>
+        /// Opens or toggles the inventory tab.
+        /// </summary>
+        public void ToggleInventoryTab()
         {
-             if(invintoryButton != null)
-            {
-                invintoryButton.onClick.RemoveListener(OpenInventory);
-            }
-
-             if(questButton != null)
-            {
-               questButton.onClick.RemoveListener(OpenQuests);
-            }
-
-             if(characterButton != null)
-            {
-                characterButton.onClick.RemoveListener(OpenCharacter);
-            }
-
-             if(mapButton != null)
-            {
-                mapButton.onClick.RemoveListener(OpenMap);
-            }
-
-             if(closeButton != null)
-            {
-                closeButton.onClick.RemoveListener(CloseMenu);
-            }
+            ToggleMenu(GameMenuTab.Inventory);
         }
 
-        private void OpenInventory()
-            {
-            OpenMenu(GameMenuTab.Inventory);
-            }
+        /// <summary>
+        /// Opens or toggles the quest tab.
+        /// </summary>
+        public void ToggleQuestTab()
+        {
+            ToggleMenu(GameMenuTab.Quests);
+        }
 
-        private void OpenQuests()
-            {
-            OpenMenu(GameMenuTab.Quests);
-            }
-            private void OpenCharacter()
-            {
-            OpenMenu(GameMenuTab.Character);
-            }
+        /// <summary>
+        /// Opens or toggles the character tab.
+        /// </summary>
+        public void ToggleCharacterTab()
+        {
+            ToggleMenu(GameMenuTab.Character);
+        }
 
-            
+        /// <summary>
+        /// Opens or toggles the map tab.
+        /// </summary>
+        public void ToggleMapTab()
+        {
+            ToggleMenu(GameMenuTab.Map);
+        }
 
-            private void OpenMap()
-            {
-            OpenMenu(GameMenuTab.Map);
-            }
-        
-        private void SetPanelActive(GameObject panel, bool isActive)
+        /// <summary>
+        /// Opens or toggles the system menu tab.
+        /// </summary
+        public void ToggleSystemTab()
+        {
+            ToggleMenu(GameMenuTab.System);
+        }
+
+        private void HideAllPanels()
+        {
+            SetPanelActive(inventoryPanel, false);
+            SetPanelActive(questPanel, false);
+            SetPanelActive(characterPanel, false);
+            SetPanelActive(mapPanel, false);
+            SetPanelActive(systemPanel, false);
+        }
+        private void SetPanelActive(
+            GameObject panel,
+             bool isActive)
         {
             if(panel != null)
             {
                 panel.SetActive(isActive);
             }
         }
+        
 
-
+        
     }
 }
 
