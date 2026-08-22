@@ -71,6 +71,12 @@ namespace SteamAndWand.Items
             return true;
         }
 
+        public void Clear()
+        {
+            items.Clear();
+            NotifyInventoryChanged();
+        }
+
         public bool HasItem(ItemDefinition item, int quantity = 1)
         {
             InventoryItem existing = FindItem(item);

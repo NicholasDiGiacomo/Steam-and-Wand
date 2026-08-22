@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using System;
 using SteamAndWand.Items;
+using SteamAndWand.SaveSystem;
 
 namespace SteamAndWand.Quests
 {
@@ -257,5 +258,99 @@ public void CheckInventoryQuestProgress(Inventory inventory)
         
     }
 }
+
+/// <summary>
+/// Captures all known quest progress for saving.
+/// </summary>
+public List<QuestSaveData> CaptureQuestData()
+{
+    List<QuestSaveData> savedQuests =
+        new List<QuestSaveData>();
+
+    foreach (QuestDefinition quest in knownQuests)
+    {
+        if (quest == null)
+        {
+            continue;
+        }
+
+        savedQuests.Add(
+            new QuestSaveData
+            {
+                questId = quest.QuestId,
+                state = GetQuestState(quest),
+                stageIndex = GetCurrentStageIndex(quest)
+            });
+    }
+
+    return savedQuests;
+}
+
+/// <summary>
+/// Restores quest progress from saved data.
+/// </summary>
+public void RestoreQuestData(
+    List<QuestSaveData> savedQuests)
+{
+    questStates.Clear();
+    questStageIndexes.Clear();
+
+    if (savedQuests == null)
+    {
+        NotifyQuestStateChanged();
+        return;
+    }
+
+    foreach (QuestSaveData savedQuest in savedQuests)
+    {
+        if (savedQuest == null ||
+            string.IsNullOrWhiteSpace(savedQuest.questId))
+        {
+            continue;
+        }
+
+        QuestDefinition quest =
+            FindKnownQuestById(savedQuest.questId);
+
+        if (quest == null)
+        {
+            Debug.LogWarning(
+                $"Save file contains unknown quest ID: {savedQuest.questId}");
+
+            continue;
+        }
+
+        questStates[savedQuest.questId] =
+            savedQuest.state;
+
+        questStageIndexes[savedQuest.questId] =
+            Mathf.Clamp(
+                savedQuest.stageIndex,
+                0,
+                Mathf.Max(0, quest.StageCount - 1));
+    }
+
+    NotifyQuestStateChanged();
+}
+
+private QuestDefinition FindKnownQuestById(
+    string questId)
+{
+    foreach (QuestDefinition quest in knownQuests)
+    {
+        if (quest == null)
+        {
+            continue;
+        }
+
+        if (quest.QuestId == questId)
+        {
+            return quest;
+        }
+    }
+
+    return null;
+}
+
     }
 }

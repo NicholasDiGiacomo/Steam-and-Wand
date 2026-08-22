@@ -3110,7 +3110,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0}
   m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 80}
+  m_AnchoredPosition: {x: 0, y: 138}
   m_SizeDelta: {x: 300, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!225 &523922040
@@ -4759,6 +4759,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c08d95f1ff061c46802d209dcf44c56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SteamAndWand.SaveSystem.SaveLoadManager
+  playerTransform: {fileID: 7218450164496552000}
+  questManager: {fileID: 597720371}
+  itemDatabase: {fileID: 11400000, guid: 974c8e9e004749c4aa01972a4bc5a07e, type: 2}
 --- !u!1 &716259902
 GameObject:
   m_ObjectHideFlags: 0
@@ -7832,6 +7835,7 @@ GameObject:
   - component: {fileID: 1090050468}
   - component: {fileID: 1090050469}
   - component: {fileID: 1090050470}
+  - component: {fileID: 1090050471}
   m_Layer: 0
   m_Name: chest
   m_TagString: Untagged
@@ -7981,6 +7985,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SteamAndWand.World.MapMarker
   markerName: chest
   discovered: 1
+--- !u!114 &1090050471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1090050462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49a06c3c590f117469b18ce298474e9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SteamAndWand.SaveSystem.SaveableInventory
+  inventoryId: Chest01Inventory
+  inventory: {fileID: 1090050469}
 --- !u!1 &1113232165
 GameObject:
   m_ObjectHideFlags: 0
@@ -16390,6 +16408,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6225402533562348871, guid: 2c6990e253b81ef4981848fe81724310, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7218450164496552005}
+    - targetCorrespondingSourceObject: {fileID: 6225402533562348871, guid: 2c6990e253b81ef4981848fe81724310, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7218450164496552010}
   m_SourcePrefab: {fileID: 100100000, guid: 2c6990e253b81ef4981848fe81724310, type: 3}
 --- !u!1 &7218450164496551997 stripped
 GameObject:
@@ -16439,6 +16460,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SteamAndWand.Quests.QuestInventoryWatcher
   inventory: {fileID: 7218450164496551998}
   questManager: {fileID: 597720371}
+--- !u!114 &7218450164496552010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7218450164496551997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49a06c3c590f117469b18ce298474e9f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SteamAndWand.SaveSystem.SaveableInventory
+  inventoryId: PlayerInventory
+  inventory: {fileID: 7218450164496551998}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
