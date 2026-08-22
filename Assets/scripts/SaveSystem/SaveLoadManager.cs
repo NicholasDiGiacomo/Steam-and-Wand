@@ -13,7 +13,12 @@ namespace SteamAndWand.SaveSystem
     /// </summary>
     public class SaveLoadManager : MonoBehaviour
     {
-        private const string SaveFileName = "savegame.json";
+        private const string SaveFilePrefix = "save_slot_";
+        private const string SaveFileExtension = ".json";
+
+        [Header("Save Slots")]
+        [SerializeField]
+        private int currentSlot = 1;
 
         [Header("Scene References")]
         [SerializeField]
@@ -26,13 +31,8 @@ namespace SteamAndWand.SaveSystem
         [SerializeField]
         private ItemDatabase itemDatabase;
 
-        private string SaveFilePath =>
-            Path.Combine(
-                Application.persistentDataPath,
-                SaveFileName);
-
         /// <summary>
-        /// Saves the current game state.
+        /// Saves the current game state to the currently selected slot.
         /// </summary>
         public void SaveGame()
         {
@@ -48,60 +48,137 @@ namespace SteamAndWand.SaveSystem
                         ? questManager.CaptureQuestData()
                         : null,
 
-                        inventories = CaptureInventoryData()
+                    inventories = CaptureInventoryData()
                 };
 
             string json =
                 JsonUtility.ToJson(saveData, true);
 
+            string saveFilePath =
+                GetSaveFilePath(currentSlot);
+
             File.WriteAllText(
-                SaveFilePath,
+                saveFilePath,
                 json);
 
             Debug.Log(
-                $"Game saved to: {SaveFilePath}");
+                $"Game saved to slot {currentSlot}: {saveFilePath}");
         }
 
         /// <summary>
-        /// Loads the saved game state.
+        /// Loads the saved game state from the currently selected slot.
         /// </summary>
         public void LoadGame()
-{
-    if (!File.Exists(SaveFilePath))
-    {
-        Debug.LogWarning(
-            "No save file found.");
+        {
+            string saveFilePath =
+                GetSaveFilePath(currentSlot);
 
-        return;
-    }
+            if (!File.Exists(saveFilePath))
+            {
+                Debug.LogWarning(
+                    $"No save file found in slot {currentSlot}.");
 
-    string json =
-        File.ReadAllText(SaveFilePath);
+                return;
+            }
 
-    SaveGameData saveData =
-        JsonUtility.FromJson<SaveGameData>(json);
+            string json =
+                File.ReadAllText(saveFilePath);
 
-    if (saveData == null)
-    {
-        Debug.LogWarning(
-            "Save file could not be loaded.");
+            SaveGameData saveData =
+                JsonUtility.FromJson<SaveGameData>(json);
 
-        return;
-    }
+            if (saveData == null)
+            {
+                Debug.LogWarning(
+                    $"Save file in slot {currentSlot} could not be loaded.");
 
-    RestorePlayerData(saveData.player);
+                return;
+            }
 
-    if (questManager != null)
-    {
-        questManager.RestoreQuestData(
-            saveData.quests);
-    }
+            RestorePlayerData(saveData.player);
 
-    RestoreInventoryData(saveData.inventories);
+            if (questManager != null)
+            {
+                questManager.RestoreQuestData(
+                    saveData.quests);
+            }
 
-    Debug.Log(
-        $"Loaded save from {saveData.savedAt}");
-}
+            RestoreInventoryData(
+                saveData.inventories);
+
+            Debug.Log(
+                $"Loaded save from slot {currentSlot}. Saved at: {saveData.savedAt}");
+        }
+
+        /// <summary>
+        /// Saves the current game state to the requested slot.
+        /// </summary>
+        public void SaveGameToSlot(int slot)
+        {
+            currentSlot =
+                Mathf.Max(1, slot);
+
+            SaveGame();
+        }
+
+        /// <summary>
+        /// Loads the game state from the requested slot.
+        /// </summary>
+        public void LoadGameFromSlot(int slot)
+        {
+            currentSlot =
+                Mathf.Max(1, slot);
+
+            LoadGame();
+        }
+
+        /// <summary>
+        /// Saves the game to slot 1.
+        /// </summary>
+        public void SaveSlot1()
+        {
+            SaveGameToSlot(1);
+        }
+
+        /// <summary>
+        /// Saves the game to slot 2.
+        /// </summary>
+        public void SaveSlot2()
+        {
+            SaveGameToSlot(2);
+        }
+
+        /// <summary>
+        /// Saves the game to slot 3.
+        /// </summary>
+        public void SaveSlot3()
+        {
+            SaveGameToSlot(3);
+        }
+
+        /// <summary>
+        /// Loads the game from slot 1.
+        /// </summary>
+        public void LoadSlot1()
+        {
+            LoadGameFromSlot(1);
+        }
+
+        /// <summary>
+        /// Loads the game from slot 2.
+        /// </summary>
+        public void LoadSlot2()
+        {
+            LoadGameFromSlot(2);
+        }
+
+        /// <summary>
+        /// Loads the game from slot 3.
+        /// </summary>
+        public void LoadSlot3()
+        {
+            LoadGameFromSlot(3);
+        }
 
         private PlayerSaveData CapturePlayerData()
         {
@@ -145,92 +222,107 @@ namespace SteamAndWand.SaveSystem
             }
             else
             {
-                playerTransform.position = savedPosition;
+                playerTransform.position =
+                    savedPosition;
             }
         }
+
         private List<InventorySaveData> CaptureInventoryData()
-{
-    List<InventorySaveData> savedInventories =
-        new List<InventorySaveData>();
-
-    SaveableInventory[] saveableInventories =
-        FindObjectsByType<SaveableInventory>(
-            FindObjectsSortMode.None);
-
-    foreach (SaveableInventory saveableInventory in saveableInventories)
-    {
-        if (saveableInventory == null ||
-            string.IsNullOrWhiteSpace(saveableInventory.InventoryId))
         {
-            continue;
+            List<InventorySaveData> savedInventories =
+                new List<InventorySaveData>();
+
+            SaveableInventory[] saveableInventories =
+                FindObjectsByType<SaveableInventory>(
+                    FindObjectsSortMode.None);
+
+            foreach (SaveableInventory saveableInventory in saveableInventories)
+            {
+                if (saveableInventory == null ||
+                    string.IsNullOrWhiteSpace(saveableInventory.InventoryId))
+                {
+                    continue;
+                }
+
+                savedInventories.Add(
+                    saveableInventory.CaptureData());
+            }
+
+            return savedInventories;
         }
 
-        savedInventories.Add(
-            saveableInventory.CaptureData());
-    }
-
-    return savedInventories;
-}
-
-private void RestoreInventoryData(
-    List<InventorySaveData> savedInventories)
+        private void RestoreInventoryData(
+            List<InventorySaveData> savedInventories)
         {
-            if(savedInventories == null ||
+            if (savedInventories == null ||
                 itemDatabase == null)
             {
                 return;
             }
 
             SaveableInventory[] saveableInventories =
-            FindObjectsByType<SaveableInventory>(
-                FindObjectsSortMode.None);
+                FindObjectsByType<SaveableInventory>(
+                    FindObjectsSortMode.None);
 
-                foreach (InventorySaveData savedInventory in savedInventories)
-                {
-                    if(savedInventory == null || 
-                        string.IsNullOrWhiteSpace(savedInventory.inventoryId))
+            foreach (InventorySaveData savedInventory in savedInventories)
+            {
+                if (savedInventory == null ||
+                    string.IsNullOrWhiteSpace(savedInventory.inventoryId))
                 {
                     continue;
                 }
 
-                SaveableInventory matchingInventory = 
-                FindSaveableInventoryById(
-                    saveableInventories,
-                    savedInventory.inventoryId);
-                    if (matchingInventory == null)
-        {
-            Debug.LogWarning(
-                $"Save file contains unknown inventory ID: {savedInventory.inventoryId}");
+                SaveableInventory matchingInventory =
+                    FindSaveableInventoryById(
+                        saveableInventories,
+                        savedInventory.inventoryId);
 
-            continue;
+                if (matchingInventory == null)
+                {
+                    Debug.LogWarning(
+                        $"Save file contains unknown inventory ID: {savedInventory.inventoryId}");
+
+                    continue;
+                }
+
+                matchingInventory.RestoreData(
+                    savedInventory,
+                    itemDatabase);
+            }
         }
 
-        matchingInventory.RestoreData(
-            savedInventory,
-            itemDatabase);
+        private SaveableInventory FindSaveableInventoryById(
+            SaveableInventory[] saveableInventories,
+            string inventoryId)
+        {
+            foreach (SaveableInventory saveableInventory in saveableInventories)
+            {
+                if (saveableInventory == null)
+                {
+                    continue;
+                }
+
+                if (saveableInventory.InventoryId == inventoryId)
+                {
+                    return saveableInventory;
+                }
+            }
+
+            return null;
+        }
+
+        private string GetSaveFilePath(
+            int slot)
+        {
+            int safeSlot =
+                Mathf.Max(1, slot);
+
+            string fileName =
+                $"{SaveFilePrefix}{safeSlot}{SaveFileExtension}";
+
+            return Path.Combine(
+                Application.persistentDataPath,
+                fileName);
+        }
     }
 }
-
-private SaveableInventory FindSaveableInventoryById(
-    SaveableInventory[] saveableInventories,
-    string inventoryId)
-{
-    foreach (SaveableInventory saveableInventory in saveableInventories)
-    {
-        if (saveableInventory == null)
-        {
-            continue;
-        }
-
-        if (saveableInventory.InventoryId == inventoryId)
-        {
-            return saveableInventory;
-        }
-    }
-
-    return null;
-}
-                
-                
-        }
-    }
