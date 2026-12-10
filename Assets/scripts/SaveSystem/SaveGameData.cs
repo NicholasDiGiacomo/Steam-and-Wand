@@ -20,6 +20,8 @@ namespace SteamAndWand.SaveSystem
 
         public List<InventorySaveData> inventories =
         new List<InventorySaveData>();
+
+        public List<string> worldFlags = new();
          
     }
 

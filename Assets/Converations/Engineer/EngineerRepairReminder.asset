@@ -10,14 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2f3dfbff01a27b04ba401ed0c8c35574, type: 3}
-  m_Name: EngineerIntroduction
+  m_Name: EngineerRepairReminder
   m_EditorClassIdentifier: Assembly-CSharp::SteamAndWand.Dialogue.DialogueConversation
-  lines:
-  - speakerName: Engineer
-    dialogueText: 'The pump has been making strange noises all morning.
-
-'
-  - speakerName: Engineer
-    dialogueText: I thought it was a damaged pressure valve, but the gauges are behaving strangely.
-  - speakerName: Engineer
-    dialogueText: There may be something magical interfering with the machinery.
+  nodes:
+  - nodeName: 'Repair reminder '
+    lines:
+    - speakerName: Engineer
+      text: Have you looked at the pump yet. its just outside.
+    choices:
+    - choiceText: Righ i was just avout to do that
+      nextNodeIndex: 0
+      endsConversation: 1
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes: []
+  startNodeIndex: 0

@@ -11,16 +11,16 @@ namespace SteamAndWand.Dialogue
     {
         [SerializeField] private String speakerName;
 
-        [SerializeField, TextArea (2, 6 )] private String dialogueText;
+        [SerializeField, TextArea (2, 6 )] private String text;
 
 /// <summary>
 /// gets name diplayed for speakers name
 /// </summary>
-        public String SpaekerName => speakerName;
+        public String SpeakerName => speakerName;
 /// <summary>
 /// gets the diolouge displayed to the player
 /// </summary>
-        public String DialogueText => dialogueText;
+        public String Text => text;
     }
 }
 

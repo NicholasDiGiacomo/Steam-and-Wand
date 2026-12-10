@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f3dfbff01a27b04ba401ed0c8c35574, type: 3}
+  m_Name: PumpRepairConversation
+  m_EditorClassIdentifier: Assembly-CSharp::SteamAndWand.Dialogue.DialogueConversation
+  nodes:
+  - nodeName: 'Pump Ispection '
+    lines:
+    - speakerName: 'Narator '
+      text: 'the pump hisses and grinds. there is clearly something worng with it. '
+    choices:
+    - choiceText: 'Inspect the pump further '
+      nextNodeIndex: 1
+      endsConversation: 0
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes: []
+    - choiceText: 'Walk away. '
+      nextNodeIndex: 2
+      endsConversation: 1
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes: []
+  - nodeName: closer ispection
+    lines:
+    - speakerName: 'Narator '
+      text: 'a pressure guage reaches towars critical causing pipes to rattle as they enter the pressure tank. a valve going into the tank looks suspisiously corroded. on inspection of the output nozzle only dripps form. there is some obstruction, maybe that valve is the culprit. '
+    choices:
+    - choiceText: 'use the wrench to open the valve '
+      nextNodeIndex: 2
+      endsConversation: 0
+      hideIfRequirementsNotMet: 1
+      statRequirements: []
+      itemRequirements:
+      - requiredItem: {fileID: 11400000, guid: 4992bdd42d453364d834949fc446eb4f, type: 2}
+        requiredQuantity: 1
+      outcomes:
+      - outcomeType: 2
+        quest: {fileID: 11400000, guid: 45f64172277d4d84a901f8d2b4afc7fd, type: 2}
+        questStageIndex: 3
+    - choiceText: 'Walk away. '
+      nextNodeIndex: 2
+      endsConversation: 1
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes: []
+    - choiceText: take a rock and gently knock on the valve until the obstruction clears.
+      nextNodeIndex: 2
+      endsConversation: 0
+      hideIfRequirementsNotMet: 1
+      statRequirements:
+      - statType: 8
+        minimumValue: 6
+      itemRequirements: []
+      outcomes:
+      - outcomeType: 2
+        quest: {fileID: 11400000, guid: 45f64172277d4d84a901f8d2b4afc7fd, type: 2}
+        questStageIndex: 3
+    - choiceText: use your magic to fix the valve
+      nextNodeIndex: 2
+      endsConversation: 0
+      hideIfRequirementsNotMet: 1
+      statRequirements:
+      - statType: 7
+        minimumValue: 6
+      itemRequirements: []
+      outcomes:
+      - outcomeType: 2
+        quest: {fileID: 11400000, guid: 45f64172277d4d84a901f8d2b4afc7fd, type: 2}
+        questStageIndex: 3
+  - nodeName: pump repaired
+    lines:
+    - speakerName: 'Narator '
+      text: 'the pump quiets and the plesant sound of water flowin through pies is heard. the pressure guage retuns to normal and water freely flows from the output.  '
+    choices:
+    - choiceText: 'step away the repair is complete '
+      nextNodeIndex: 2
+      endsConversation: 1
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes: []
+  startNodeIndex: 0

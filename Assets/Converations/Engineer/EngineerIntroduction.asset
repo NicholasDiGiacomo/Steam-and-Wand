@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f3dfbff01a27b04ba401ed0c8c35574, type: 3}
+  m_Name: EngineerIntroduction
+  m_EditorClassIdentifier: Assembly-CSharp::SteamAndWand.Dialogue.DialogueConversation
+  nodes:
+  - nodeName: Introduction
+    lines:
+    - speakerName: Engineer
+      text: 'Ah, a new face! I''m the camp''s chief engineer.
+
+        Been trying to keep this place running despite
+
+        the equipment falling apart. '
+    choices:
+    - choiceText: Nice to meet you.
+      nextNodeIndex: 1
+      endsConversation: 0
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes: []
+  - nodeName: Shared greeting
+    lines:
+    - speakerName: Engineer
+      text: Anything I can help you with?
+    choices:
+    - choiceText: Is there anything I can help with around camp?
+      nextNodeIndex: 2
+      endsConversation: 0
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes:
+      - outcomeType: 0
+        quest: {fileID: 11400000, guid: 45f64172277d4d84a901f8d2b4afc7fd, type: 2}
+        questStageIndex: 0
+    - choiceText: Nothing right now.
+      nextNodeIndex: 0
+      endsConversation: 1
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes: []
+  - nodeName: Quest introduction
+    lines:
+    - speakerName: Engineer
+      text: 'Actually, yes. The camp''s water pump has
+
+        been acting up. I''m worried it may stop
+
+        working altogether.'
+    choices:
+    - choiceText: I'll find a tool and take a look.
+      nextNodeIndex: 3
+      endsConversation: 0
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes:
+      - outcomeType: 0
+        quest: {fileID: 11400000, guid: 45f64172277d4d84a901f8d2b4afc7fd, type: 2}
+        questStageIndex: 0
+    - choiceText: '[Technology 6] Sounds like a pressure regulator problem. '
+      nextNodeIndex: 4
+      endsConversation: 1
+      hideIfRequirementsNotMet: 1
+      statRequirements:
+      - statType: 8
+        minimumValue: 6
+      itemRequirements: []
+      outcomes:
+      - outcomeType: 1
+        quest: {fileID: 11400000, guid: 45f64172277d4d84a901f8d2b4afc7fd, type: 2}
+        questStageIndex: 2
+    - choiceText: i hould go
+      nextNodeIndex: 1
+      endsConversation: 1
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes: []
+  startNodeIndex: 0

@@ -1,37 +1,53 @@
+using System.Collections.Generic;
 using UnityEngine;
-
 
 namespace SteamAndWand.Dialogue
 {
-     /// <summary>
-    /// Stores an ordered collection of dialogue lines.
+    /// <summary>
+    /// A dialogue conversation asset containing branching dialogue nodes.
     /// </summary>
-    [CreateAssetMenu(fileName = "new dialogue", menuName = "Steam and wand/Dialogue/Conversation")]
-
+    [CreateAssetMenu(
+        fileName = "New Dialogue Conversation",
+        menuName = "Steam and Wand/Dialogue/Conversation")]
     public class DialogueConversation : ScriptableObject
     {
-        [SerializeField] private DialogueLine[] lines;
+        [SerializeField]
+        private List<DialogueNode> nodes =
+            new List<DialogueNode>();
+
+        [SerializeField]
+        private int startNodeIndex;
 
         /// <summary>
-        /// Gets the number of lines in this conversation.
+        /// Gets the dialogue nodes in this conversation.
         /// </summary>
-        public int LineCount => lines == null ? 0 : lines.Length;
+        public IReadOnlyList<DialogueNode> Nodes => nodes;
 
         /// <summary>
-        /// Gets a dialogue line at the requested index.
+        /// Gets the starting node index.
         /// </summary>
-        /// <param name="index">The line's position in the conversation.</param>
-        /// <returns>The requested dialogue line.</returns>
-        public DialogueLine GetLine(int index)
+        public int StartNodeIndex => startNodeIndex;
+
+        /// <summary>
+        /// Gets whether this conversation has at least one node.
+        /// </summary>
+        public bool HasNodes =>
+            nodes != null &&
+            nodes.Count > 0;
+
+        /// <summary>
+        /// Gets a node by index.
+        /// </summary>
+        public DialogueNode GetNode(int index)
         {
-            if(lines == null || index < 0 || index >= lines.Length)
+            if (nodes == null ||
+                index < 0 ||
+                index >= nodes.Count)
             {
                 return null;
             }
 
-            return lines[index];
+            return nodes[index];
         }
     }
 }
-
-

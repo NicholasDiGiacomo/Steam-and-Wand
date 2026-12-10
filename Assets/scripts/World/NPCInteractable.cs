@@ -35,7 +35,7 @@ public class NPCInteractable : BaseInteractable
 
                 return;
             }
-                dialogueController.StartDialogue(conversation);
+                dialogueController.StartConversation(conversation);
 
         }
     }

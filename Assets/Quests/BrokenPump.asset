@@ -21,11 +21,15 @@ MonoBehaviour:
     objectiveText: find the rusty wrench in the nearby chest
     requiredItem: {fileID: 11400000, guid: 4992bdd42d453364d834949fc446eb4f, type: 2}
     requiredQuantity: 1
-  - stageName: Repair the Pump
-    objectiveText: Use the Rusty Wrench to repair the damaged pump.
+  - stageName: Return to the Engineer for instructions
+    objectiveText: Return to the Engineer and tell them you have found the tool. ask for instructions on how to repair.
     requiredItem: {fileID: 0}
     requiredQuantity: 1
-  - stageName: Return to the Engineer
+  - stageName: Repair Pump
+    objectiveText: 'sucessful repair of pump. '
+    requiredItem: {fileID: 0}
+    requiredQuantity: 1
+  - stageName: 'Return To Engeneer '
     objectiveText: Return to the Engineer and tell them the pump is working again.
     requiredItem: {fileID: 0}
     requiredQuantity: 1

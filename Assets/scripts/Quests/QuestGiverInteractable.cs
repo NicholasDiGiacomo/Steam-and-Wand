@@ -1,6 +1,7 @@
 using UnityEngine;
 using SteamAndWand.Dialogue;
 using SteamAndWand.Interaction;
+using SteamAndWand.World;
 
 namespace SteamAndWand.Quests
 {
@@ -29,92 +30,143 @@ namespace SteamAndWand.Quests
         [SerializeField]
         private QuestDefinition quest;
 
-        [Header("Quest Turn In")]
+       
+
+        [Header("Introduction")]
         [SerializeField]
-        private bool completeQuestWhenOnFinalStage = true;
+        private WorldFlagManager worldFlagManager;
 
-        public override void Interact(GameObject interactingObject)
-        {
-            if (questManager == null || quest == null)
-            {
-                Debug.LogWarning($"{name} is missing quest references.");
-                return;
-            }
+        [SerializeField]
+        private string introductionFlagId = "npc.engineer.met";
 
-            QuestState questState =
-                questManager.GetQuestState(quest);
+        
+        [Header("Quest Stage Conversations")]
+        [SerializeField]
+        private DialogueConversation instructionConversation;
 
-            if (questState == QuestState.Inactive)
-            {
-                questManager.StartQuest(quest);
+        [SerializeField]
+        private DialogueConversation repairReminderConversation;
 
-                PlayConversation(beforeQuestConversation);
-                return;
-            }
+        [SerializeField]
+        private DialogueConversation turnInConversation;
 
-            if (questState == QuestState.Active)
-            {
-                if (IsQuestReadyToTurnIn())
-                {
-                    questManager.AdvanceQuestStage(quest);
+        
+/// <summary>
+/// Opens dialogue appropriate to the Engineer's
+/// relationship with the player and quest progress.
+/// </summary>
+public override void Interact(GameObject interactingObject)
+{
+    if (questManager == null || quest == null)
+    {
+        Debug.LogWarning(
+            $"{name} is missing quest references.");
+        return;
+    }
 
-                    PlayConversation(completedQuestConversation);
-                    return;
-                }
+    QuestState questState =
+        questManager.GetQuestState(quest);
 
-                PlayConversation(activeQuestConversation);
-                return;
-            }
+    // The quest has not been accepted.
+    if (questState == QuestState.Inactive)
+{
+    if (dialogueController == null ||
+        beforeQuestConversation == null ||
+        worldFlagManager == null)
+    {
+        Debug.LogWarning(
+            $"{name} is missing dialogue references.");
+        return;
+    }
 
-            if (questState == QuestState.Completed)
-            {
-                PlayConversation(completedQuestConversation);
-            }
-        }
+    if (!worldFlagManager.HasFlag(introductionFlagId))
+    {
+        // First meeting: play the introduction.
+        dialogueController.StartConversation(
+            beforeQuestConversation, 0);
 
-        private bool IsQuestReadyToTurnIn()
-        {
-            if (questManager == null || quest == null)
-            {
-                return false;
-            }
+        worldFlagManager.SetFlag(introductionFlagId);
+    }
+    else
+    {
+        // Subsequent meetings: skip the introduction.
+        dialogueController.StartConversation(
+            beforeQuestConversation, 1);
+    }
 
-            if (questManager.GetQuestState(quest) != QuestState.Active)
-            {
-                return false;
-            }
+    return;
+}
 
-            if (quest.StageCount <= 0)
-            {
-                return false;
-            }
+    // The quest has already been completed.
+    if (questState == QuestState.Completed)
+    {
+        PlayConversation(completedQuestConversation);
+        return;
+    }
 
-            int currentStageIndex =
-                questManager.GetCurrentStageIndex(quest);
+    //
+        int stageIndex =
+    questManager.GetCurrentStageIndex(quest);
 
-            int finalStageIndex =
-                quest.StageCount - 1;
+Debug.Log(
+    $"Engineer: Quest '{quest.QuestName}' is at stage {stageIndex}.");
 
-            return completeQuestWhenOnFinalStage &&
-                   currentStageIndex == finalStageIndex;
-        }
+    //
+
+    // Select dialogue according to active quest stage.
+    // int stageIndex =
+    //     questManager.GetCurrentStageIndex(quest);
+
+        
+
+    switch (stageIndex)
+    {
+        case 0:
+            PlayConversation(activeQuestConversation);
+            break;
+
+        case 1:
+            PlayConversation(instructionConversation);
+            break;
+
+        case 2:
+            PlayConversation(repairReminderConversation);
+            break;
+
+        case 3:
+            PlayConversation(turnInConversation);
+            break;
+
+        default:
+            Debug.LogWarning(
+                $"No Engineer dialogue configured for stage {stageIndex}.");
+            break;
+    }
+}
+
+       
 
         private void PlayConversation(
-            DialogueConversation conversation)
-        {
-            if (dialogueController == null)
-            {
-                Debug.LogWarning($"{name} has no DialogueController assigned.");
-                return;
-            }
+    DialogueConversation conversation)
+{
+    if (dialogueController == null)
+    {
+        Debug.LogWarning(
+            $"{name} has no DialogueController assigned.");
+        return;
+    }
 
-            if (conversation == null)
-            {
-                Debug.LogWarning($"{name} has no DialogueConversation assigned.");
-                return;
-            }
+    if (conversation == null)
+    {
+        Debug.LogWarning(
+            $"{name} has no DialogueConversation assigned.");
+        return;
+    }
 
-            dialogueController.StartDialogue(conversation);
-        }
+    Debug.Log(
+        $"Engineer is opening conversation: {conversation.name}");
+
+    dialogueController.StartConversation(conversation);
+}
     }
 }

@@ -248,13 +248,19 @@ public void CheckInventoryQuestProgress(Inventory inventory)
 
         
 
-        if (inventory.HasItem(
-                currentStage.RequiredItem,
-                currentStage.RequiredQuantity))
-        {
-            
-            AdvanceQuestStage(quest);
-        }
+       if (inventory.HasItem(
+        currentStage.RequiredItem,
+        currentStage.RequiredQuantity))
+{
+    Debug.Log(
+        $"Inventory requirement met for '{quest.QuestName}'. " +
+        $"Advancing from stage {GetCurrentStageIndex(quest)}.");
+
+    AdvanceQuestStage(quest);
+
+    Debug.Log(
+        $"Quest is now at stage {GetCurrentStageIndex(quest)}.");
+}
         
     }
 }
@@ -351,6 +357,42 @@ private QuestDefinition FindKnownQuestById(
 
     return null;
 }
+
+/// <summary>
+/// Sets a quest to a specific stage, starting it if necessary.
+/// </summary>
+public bool GetQuestStage(
+    QuestDefinition quest,
+    int stageIndex
+)
+{
+
+     if (!IsQuestValid(quest))
+    {
+        return false;
+    }
+
+    if(stageIndex < 0 ||
+    stageIndex >= quest.StageCount)
+            {
+                Debug.LogWarning(
+                    $"Cannot set quest '{quest.QuestName}' to invalid stage index {stageIndex}.");
+                    return false;
+            }
+
+            questStates[quest.QuestId] =
+                QuestState.Active;
+
+            questStageIndexes[quest.QuestId] =
+            stageIndex;
+
+            NotifyQuestStateChanged();
+
+            return true;
+
+    }
+
+
 
     }
 }

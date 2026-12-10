@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f3dfbff01a27b04ba401ed0c8c35574, type: 3}
+  m_Name: EngineerFindToolReminder
+  m_EditorClassIdentifier: Assembly-CSharp::SteamAndWand.Dialogue.DialogueConversation
+  nodes:
+  - nodeName: EngineerFindToolReminder
+    lines:
+    - speakerName: Engineer
+      text: Have you found the wrench yet. it's just over there.
+    choices:
+    - choiceText: thanks for reminding me
+      nextNodeIndex: 0
+      endsConversation: 1
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes: []
+  - nodeName: EngineerWrenchInstructions
+    lines:
+    - speakerName: Engineer
+      text: Good you've found it. now go find the pump outside and repair the pressure regulator.
+    choices:
+    - choiceText: i'll come back once i've finished
+      nextNodeIndex: 0
+      endsConversation: 1
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes:
+      - outcomeType: 2
+        quest: {fileID: 11400000, guid: 45f64172277d4d84a901f8d2b4afc7fd, type: 2}
+        questStageIndex: 2
+  - nodeName: EngineerRepairReminder
+    lines:
+    - speakerName: Engineer
+      text: Have you taken a look at the pump yet. it's just over there
+    choices:
+    - choiceText: i'll come back once i've finished
+      nextNodeIndex: 0
+      endsConversation: 1
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes: []
+  - nodeName: EngineerQuestTurnIn
+    lines:
+    - speakerName: Engineer
+      text: ' i can hear from here that its fixed. now find sombody else to bother'
+    choices:
+    - choiceText: continue
+      nextNodeIndex: 0
+      endsConversation: 1
+      hideIfRequirementsNotMet: 0
+      statRequirements: []
+      itemRequirements: []
+      outcomes:
+      - outcomeType: 3
+        quest: {fileID: 11400000, guid: 45f64172277d4d84a901f8d2b4afc7fd, type: 2}
+        questStageIndex: 0
+  startNodeIndex: 0

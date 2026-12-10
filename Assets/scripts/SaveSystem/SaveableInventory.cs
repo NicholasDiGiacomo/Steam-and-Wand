@@ -117,5 +117,22 @@ if (string.IsNullOrWhiteSpace(inventoryItem.Item.ItemId))
                     savedItem.quantity);
             }
         }
+
+        /// <summary>
+        /// Checks whether this inventory has a valid save ID.
+        /// </summary>
+        public bool HasValidInventoryId()
+        {
+            return !string.IsNullOrWhiteSpace(inventoryId);
+        }
+        private void OnValidate()
+        {
+            if(string.IsNullOrWhiteSpace(inventoryId))
+            {
+                Debug.LogWarning(
+                    $"{name} has a savable inventory with no InventoryId.",
+                    this);
+            }
+        }
     }
 }

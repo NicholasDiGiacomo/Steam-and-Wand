@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.AI;
 using SteamAndWand.Quests;
 using SteamAndWand.Items;
+using SteamAndWand.World;
 
 namespace SteamAndWand.SaveSystem
 {
@@ -31,11 +32,23 @@ namespace SteamAndWand.SaveSystem
         [SerializeField]
         private ItemDatabase itemDatabase;
 
+        [Header("World State")]
+        [SerializeField]
+        private WorldFlagManager worldFlagManager;
+
         /// <summary>
         /// Saves the current game state to the currently selected slot.
         /// </summary>
         public void SaveGame()
         {
+            if (!ValidateSaveSystem())
+            {
+                Debug.LogWarning(
+                    "Save cancelled because the save system has validation errors.");
+
+                return;
+
+}           
             SaveGameData saveData =
                 new SaveGameData
                 {
@@ -48,7 +61,11 @@ namespace SteamAndWand.SaveSystem
                         ? questManager.CaptureQuestData()
                         : null,
 
-                    inventories = CaptureInventoryData()
+                    inventories = CaptureInventoryData(),
+
+                    worldFlags = worldFlagManager != null
+                    ? worldFlagManager.CaptureFlags()
+                    : new List<string>()
                 };
 
             string json =
@@ -70,6 +87,14 @@ namespace SteamAndWand.SaveSystem
         /// </summary>
         public void LoadGame()
         {
+
+            if (!ValidateSaveSystem())
+            {
+                Debug.LogWarning(
+                    "Load cancelled because the save system has validation errors.");
+
+                return;
+            }
             string saveFilePath =
                 GetSaveFilePath(currentSlot);
 
@@ -87,12 +112,19 @@ namespace SteamAndWand.SaveSystem
             SaveGameData saveData =
                 JsonUtility.FromJson<SaveGameData>(json);
 
+
+
             if (saveData == null)
             {
                 Debug.LogWarning(
                     $"Save file in slot {currentSlot} could not be loaded.");
 
                 return;
+            }
+
+            if (worldFlagManager != null)
+            {
+                worldFlagManager.RestoreFlags(saveData.worldFlags);
             }
 
             RestorePlayerData(saveData.player);
@@ -324,5 +356,82 @@ namespace SteamAndWand.SaveSystem
                 Application.persistentDataPath,
                 fileName);
         }
-    }
+
+        /// <summary>
+/// Checks whether save-related scene references and IDs are valid.
+/// </summary>
+private bool ValidateSaveSystem()
+        {
+            bool isValid = true;
+
+            if(playerTransform == null)
+            {
+                Debug.LogWarning(
+            "SaveLoadManager has no playerTransform assigned.",
+            this);
+
+            isValid = false;
+            }
+
+            if(questManager == null)
+            {
+                Debug.LogWarning(
+            "SaveLoadManager has no QuestManager assigned.",
+            this);
+            }
+            if(itemDatabase == null)
+            {
+                Debug.LogWarning(
+            "SaveLoadManager has no ItemDatabase assigned.",
+            this);
+
+            isValid = false;
+            }
+            else if(!itemDatabase.ValidateDatabase())
+            {
+                isValid = false;
+            }
+
+            SaveableInventory[] saveableInventories =
+        FindObjectsByType<SaveableInventory>(
+            FindObjectsSortMode.None);
+
+            HashSet<string> seenInventoryIds =
+            new HashSet<string>();
+
+            foreach (SaveableInventory saveableInventory in saveableInventories)
+            {
+               if(saveableInventory == null)
+                {
+                    continue;
+                }
+
+                if(!saveableInventory.HasValidInventoryId())
+                {
+                    Debug.LogWarning(
+                $"{saveableInventory.name} has a SaveableInventory with no InventoryId.",
+                saveableInventory);
+
+            isValid = false;
+            continue;
+                }
+
+                if(!seenInventoryIds.Add(saveableInventory.InventoryId))
+                {
+                   Debug.LogWarning(
+                $"Duplicate SaveableInventory ID found: '{saveableInventory.InventoryId}'. " +
+                "Each saveable inventory must have a unique ID.",
+                saveableInventory);
+
+                 isValid = false;
+                }
+
+
+            }
+
+            return isValid;
+        }
+
+
+        }
 }

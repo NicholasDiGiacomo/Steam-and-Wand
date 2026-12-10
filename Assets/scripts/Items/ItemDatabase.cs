@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace SteamAndWand.Items
@@ -36,6 +37,50 @@ namespace SteamAndWand.Items
                 }
             }
             return null;
+        }
+
+
+        /// <summary>
+        /// Checks the item database for missing or duplicate item IDs.
+        /// </summary>
+        public bool ValidateDatabase()
+        {
+            bool isValid = true;
+
+            HashSet<string> seenItemIds =
+                new HashSet<string>();
+
+                foreach (ItemDefinition item in items)
+                {
+                    if(item == null)
+                {
+                    continue;
+                }
+
+                if(string.IsNullOrWhiteSpace(item.ItemId))
+                {
+                    Debug.LogWarning(
+                        $"Item '{item.name}' has no itemId and cannot be saved correctly",
+                        item);
+
+                        isValid = false;
+                        continue;
+                }
+                if(!seenItemIds.Add(item.ItemId))
+                {
+                    Debug.LogWarning( 
+                        $"Duplicate ItemId found in ItemDatabase: '{item.ItemId}'.",
+                        item);
+
+                        isValid = false;
+                }
+            }
+            return isValid;
+        }
+
+        private void OnValidate()
+        {
+            ValidateDatabase();
         }
 }
 }

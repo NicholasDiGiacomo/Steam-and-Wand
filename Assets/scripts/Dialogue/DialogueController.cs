@@ -1,141 +1,311 @@
-using UnityEngine;
+using System.Collections.Generic;
 using TMPro;
+using UnityEngine;
 using UnityEngine.UI;
+using SteamAndWand.Characters;
+using SteamAndWand.Items;
+using SteamAndWand.Quests;
 
 namespace SteamAndWand.Dialogue
 {
-     /// <summary>
-    /// Controls the dialogue interface and advances active conversations.
+    /// <summary>
+    /// Controls displaying dialogue conversations and player choices.
     /// </summary>
     public class DialogueController : MonoBehaviour
     {
-        [Header("UI Refrence")]
-        [SerializeField] private GameObject dialougeBlocker;
-        
+        [Header("UI References")]
 
-        [SerializeField] private TMP_Text speekerText;
-        [SerializeField] private TMP_Text dialougeText;
-        [SerializeField] private Button continueButton;
+         
+        [SerializeField]
+        private GameObject dialogueRoot;
+
+        [SerializeField]
+        private TMP_Text speakerText;
+
+        [SerializeField]
+        private TMP_Text dialogueText;
+
+        [SerializeField]
+        private Button continueButton;
+
+        [SerializeField]
+        private Transform choiceButtonContainer;
+
+        [SerializeField]
+        private Button choiceButtonPrefab;
+
+        [Header("Character References")]
+        [SerializeField]
+        private CharacterStats playerStats;
+
+        [SerializeField]
+        private Inventory playerInventory; 
+
+        [SerializeField]
+        private QuestManager questManager;
 
         private DialogueConversation currentConversation;
+        private int currentNodeIndex;
         private int currentLineIndex;
 
-        public bool IsDiolougeOpen => dialougeBlocker != null && dialougeBlocker.activeSelf;
+        private readonly List<Button> spawnedChoiceButtons =
+            new List<Button>();
 
-        /// <summary>
-        /// Gets whether a conversation is currently displayed.
-        /// </summary>
         private void Awake()
         {
-            if(dialougeBlocker != null)
+            if (continueButton != null)
             {
-                dialougeBlocker.SetActive(false);
+                continueButton.onClick.AddListener(ContinueDialogue);
             }
-            if(continueButton != null)
+
+            HideDialogue();
+        }
+
+        private void OnDestroy()
+        {
+            if (continueButton != null)
             {
-                continueButton.onClick.AddListener(AdvanceDialogue);
+                continueButton.onClick.RemoveListener(ContinueDialogue);
             }
         }
 
-       private void OnDestroy()
+        
+/// Starts a conversation at its default or requested node.
+/// </summary>
+public void StartConversation(
+    DialogueConversation conversation,
+    int? startingNodeIndex = null)
+{
+    if (conversation == null || !conversation.HasNodes)
+    {
+        Debug.LogWarning(
+            "Cannot start an empty conversation.");
+        return;
+    }
+
+    int nodeIndex =
+        startingNodeIndex ?? conversation.StartNodeIndex;
+
+    if (conversation.GetNode(nodeIndex) == null)
+    {
+        Debug.LogWarning(
+            $"Invalid dialogue starting node: {nodeIndex}");
+        return;
+    }
+
+    currentConversation = conversation;
+    currentNodeIndex = nodeIndex;
+    currentLineIndex = 0;
+
+    if (dialogueRoot != null)
+    {
+        dialogueRoot.SetActive(true);
+    }
+
+    ShowCurrentLine();
+}
+
+        private void ContinueDialogue()
         {
-            if(continueButton != null)
+            DialogueNode currentNode =
+                GetCurrentNode();
+
+            if (currentNode == null)
             {
-                continueButton.onClick.RemoveListener(AdvanceDialogue);
-            }
-        }
-
-
-    /// <summary>
-        /// Begins displaying a conversation from its first line.
-        /// </summary>
-        /// <param name="conversation">
-        /// The conversation that should be displayed.
-        /// </param>
-        public void StartDialogue(DialogueConversation conversation)
-        {
-            if(conversation == null || conversation.LineCount == 0)
-            {
-                Debug.LogWarning("dialogue could not start because conversation has no lines");
-                return;
-            }
-
-            currentConversation = conversation;
-            currentLineIndex = 0;
-
-            dialougeBlocker.SetActive(true);
-            DisplayCurrentLine();
-        }
-
-
-        /// <summary>
-        /// Advances to the next line or closes the conversation.
-        /// </summary>
-        public void AdvanceDialogue()
-        {
-            if(currentConversation == null)
-            {
+                HideDialogue();
                 return;
             }
 
             currentLineIndex++;
-            
-            if(currentLineIndex >= currentConversation.LineCount)
+
+            if (currentLineIndex < currentNode.Lines.Count)
             {
-                EndDialogue();
+                ShowCurrentLine();
                 return;
             }
 
-            DisplayCurrentLine();
+            ShowChoicesOrEnd();
         }
 
-        public void EndDialogue()
+        private void ShowCurrentLine()
         {
-            currentConversation = null;
-            currentLineIndex = 0;
+            ClearChoiceButtons();
 
-            if(speekerText != null)
+            DialogueNode currentNode =
+                GetCurrentNode();
+
+            if (currentNode == null ||
+                currentNode.Lines.Count == 0)
             {
-                speekerText.text = string.Empty;
-            }
-
-            if(dialougeText != null)
-            {
-                dialougeText.text = string.Empty;
-            }
-
-            if(dialougeBlocker != null)
-            {
-                dialougeBlocker.SetActive(false);
-            }
-        }
-
-        private void DisplayCurrentLine()
-        {
-            DialogueLine currentLine = currentConversation.GetLine(currentLineIndex);
-
-            if(currentLine == null)
-            {
-                EndDialogue();
+                ShowChoicesOrEnd();
                 return;
             }
 
-            speekerText.text = currentLine.SpaekerName;
-            dialougeText.text = currentLine.DialogueText;
+            DialogueLine line =
+                currentNode.Lines[currentLineIndex];
 
-            bool isFinalLine = currentLineIndex == currentConversation.LineCount - 1;
-
-            TMP_Text buttonText = continueButton.GetComponentInChildren<TMP_Text>();
-
-
-            if(buttonText != null)
+            if (speakerText != null)
             {
-                buttonText.text = isFinalLine ? "Close" : "Continue";
+                speakerText.text =
+                    line.SpeakerName;
+            }
+
+            if (dialogueText != null)
+            {
+                dialogueText.text =
+                    line.Text;
+            }
+
+            if (continueButton != null)
+            {
+                continueButton.gameObject.SetActive(true);
             }
         }
 
+        private void ShowChoicesOrEnd()
+        {
+            DialogueNode currentNode =
+                GetCurrentNode();
+
+            if (continueButton != null)
+            {
+                continueButton.gameObject.SetActive(false);
+            }
+
+            if (currentNode == null ||
+                currentNode.Choices == null ||
+                currentNode.Choices.Count == 0)
+            {
+                HideDialogue();
+                return;
+            }
+
+            CreateChoiceButtons(currentNode);
+        }
+
+        
+        private void CreateChoiceButtons(DialogueNode node)
+{
+    ClearChoiceButtons();
+
+    
+
+    foreach (DialogueChoice choice in node.Choices)
+    {
+        if (choice == null)
+        {
+            continue;
+        }
+
+        bool requirementsMet =
+    choice.AreRequirementsMet(
+        playerStats,
+        playerInventory);
+       
+        if (!requirementsMet &&
+            choice.HideIfRequirementsNotMet)
+        {
+            continue;
+        }
+
+        Button button =
+            Instantiate(
+                choiceButtonPrefab,
+                choiceButtonContainer);
+
+        TMP_Text buttonText =
+            button.GetComponentInChildren<TMP_Text>();
+
+        if (buttonText != null)
+        {
+            buttonText.text =
+                choice.GetDisplayText();
+        }
+
+        button.interactable =
+            requirementsMet;
+
+        DialogueChoice capturedChoice =
+            choice;
+
+        button.onClick.AddListener(
+            () => SelectChoice(capturedChoice));
+
+        spawnedChoiceButtons.Add(button);
     }
 }
 
+        private void SelectChoice(
+            DialogueChoice choice)
+        {
+            if (choice == null)
+            {
+                HideDialogue();
+                return;
+            }
 
+            choice.ApplyOutcomes(questManager);
 
+            if (choice.EndsConversation)
+            {
+                HideDialogue();
+                return;
+            }
+
+            DialogueNode nextNode =
+                currentConversation.GetNode(
+                    choice.NextNodeIndex);
+
+            if (nextNode == null)
+            {
+                HideDialogue();
+                return;
+            }
+
+            currentNodeIndex =
+                choice.NextNodeIndex;
+
+            currentLineIndex = 0;
+
+            ShowCurrentLine();
+        }
+
+        private DialogueNode GetCurrentNode()
+        {
+            if (currentConversation == null)
+            {
+                return null;
+            }
+
+            return currentConversation.GetNode(
+                currentNodeIndex);
+        }
+
+        private void HideDialogue()
+        {
+            ClearChoiceButtons();
+
+            currentConversation = null;
+            currentNodeIndex = 0;
+            currentLineIndex = 0;
+
+            if (dialogueRoot != null)
+            {
+                dialogueRoot.SetActive(false);
+            }
+        }
+
+        private void ClearChoiceButtons()
+        {
+            foreach (Button button in spawnedChoiceButtons)
+            {
+                if (button != null)
+                {
+                    Destroy(button.gameObject);
+                }
+            }
+
+            spawnedChoiceButtons.Clear();
+        }
+    }
+}
