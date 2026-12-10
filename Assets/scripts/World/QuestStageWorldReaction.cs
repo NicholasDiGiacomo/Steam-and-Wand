@@ -75,27 +75,27 @@ namespace SteamAndWand.World
             }
         }
 
-         /// <summary>
-        /// Updates the visual appearance to reflect
-        /// the current quest progress.
-        /// </summary>
-        
-        public void RefreshState()
-        {
-            bool isResolved = IsResolved;
+         
+/// <summary>
+/// Updates visual objects to reflect the current quest state.
+/// </summary>
+public void RefreshState()
+{
+    bool isResolved = IsResolved;
 
-            if (unresolvedVisuals != null &&
-                unresolvedVisuals != gameObject)
-            {
-                unresolvedVisuals.SetActive(!isResolved);
-            }
+    if (unresolvedVisuals != null &&
+        unresolvedVisuals != gameObject)
+    {
+        unresolvedVisuals.SetActive(!isResolved);
+    }
 
-            if (resolvedVisuals != null &&
-                resolvedVisuals != gameObject)
-            {
-                resolvedVisuals.SetActive(isResolved);
-            }
-        }
+    if (resolvedVisuals != null &&
+        resolvedVisuals != gameObject)
+    {
+        resolvedVisuals.SetActive(isResolved);
+    }
+}
+
 
     }
 }

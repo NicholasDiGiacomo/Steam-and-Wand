@@ -77,16 +77,14 @@ public override void Interact(GameObject interactingObject)
     // The quest has not been started.
     if (questState != QuestState.Active)
     {
-        Debug.Log(
-            "The pump is not currently a quest objective.");
+        
         return;
     }
 
     // The player has not reached the repair stage.
     if (currentStage != repairStageIndex)
     {
-        Debug.Log(
-            "The player is not at the repair stage.");
+        
         return;
     }
 

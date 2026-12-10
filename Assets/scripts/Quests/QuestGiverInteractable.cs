@@ -108,8 +108,7 @@ public override void Interact(GameObject interactingObject)
         int stageIndex =
     questManager.GetCurrentStageIndex(quest);
 
-Debug.Log(
-    $"Engineer: Quest '{quest.QuestName}' is at stage {stageIndex}.");
+
 
     //
 
@@ -146,7 +145,10 @@ Debug.Log(
 
        
 
-        private void PlayConversation(
+        /// <summary>
+/// Starts the requested dialogue conversation.
+/// </summary>
+private void PlayConversation(
     DialogueConversation conversation)
 {
     if (dialogueController == null)
@@ -162,9 +164,6 @@ Debug.Log(
             $"{name} has no DialogueConversation assigned.");
         return;
     }
-
-    Debug.Log(
-        $"Engineer is opening conversation: {conversation.name}");
 
     dialogueController.StartConversation(conversation);
 }

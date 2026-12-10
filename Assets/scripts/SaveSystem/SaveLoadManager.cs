@@ -78,8 +78,7 @@ namespace SteamAndWand.SaveSystem
                 saveFilePath,
                 json);
 
-            Debug.Log(
-                $"Game saved to slot {currentSlot}: {saveFilePath}");
+           
         }
 
         /// <summary>
@@ -138,8 +137,7 @@ namespace SteamAndWand.SaveSystem
             RestoreInventoryData(
                 saveData.inventories);
 
-            Debug.Log(
-                $"Loaded save from slot {currentSlot}. Saved at: {saveData.savedAt}");
+            
         }
 
         /// <summary>

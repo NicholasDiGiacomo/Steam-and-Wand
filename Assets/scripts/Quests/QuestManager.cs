@@ -198,13 +198,21 @@ namespace SteamAndWand.Quests
             
         }
 
+/// <summary>
+/// Checks active quests for inventory requirements and
+/// advances their stages when those requirements are met.
+/// </summary>
 public void CheckInventoryQuestProgress(Inventory inventory)
 {
-    
-
     if (inventory == null)
     {
-        Debug.LogWarning("Inventory passed to QuestManager was null.");
+        Debug.LogWarning(
+            "Inventory passed to QuestManager was null.");
+        return;
+    }
+
+    if (knownQuests == null)
+    {
         return;
     }
 
@@ -215,53 +223,32 @@ public void CheckInventoryQuestProgress(Inventory inventory)
             continue;
         }
 
-        
-
         if (GetQuestState(quest) != QuestState.Active)
         {
-            Debug.Log($"{quest.QuestName} is not active.");
             continue;
         }
 
-       
         QuestStageDefinition currentStage =
             GetCurrentStage(quest);
 
         if (currentStage == null)
         {
-            Debug.LogWarning($"{quest.QuestName} has no current stage.");
+            Debug.LogWarning(
+                $"Active quest '{quest.QuestName}' has no valid current stage.");
             continue;
         }
-
-       
 
         if (!currentStage.HasInventoryRequirement)
         {
-            Debug.Log("Current stage has no inventory requirement.");
             continue;
         }
 
-        
-
-        int playerQuantity =
-            inventory.GetQuantity(currentStage.RequiredItem);
-
-        
-
-       if (inventory.HasItem(
-        currentStage.RequiredItem,
-        currentStage.RequiredQuantity))
-{
-    Debug.Log(
-        $"Inventory requirement met for '{quest.QuestName}'. " +
-        $"Advancing from stage {GetCurrentStageIndex(quest)}.");
-
-    AdvanceQuestStage(quest);
-
-    Debug.Log(
-        $"Quest is now at stage {GetCurrentStageIndex(quest)}.");
-}
-        
+        if (inventory.HasItem(
+                currentStage.RequiredItem,
+                currentStage.RequiredQuantity))
+        {
+            AdvanceQuestStage(quest);
+        }
     }
 }
 
